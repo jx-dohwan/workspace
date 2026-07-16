@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>정보 입력</title>
+    <style>
+        /* Apple 스타일의 색상 및 기본 설정 */
+        :root {
+            --apple-bg: #f5f5f7;
+            --apple-card: #ffffff;
+            --apple-text: #1d1d1f;
+            --apple-blue: #0071e3;
+            --apple-blue-hover: #0077ed;
+            --apple-border: #d2d2d7;
+        }
+
+        body {
+            /* Apple의 산세리프 폰트 스택 적용 */
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro KR", "Apple SD Gothic Neo", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--apple-bg);
+            color: var(--apple-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--apple-card);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+            width: 100%;
+            max-width: 420px;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 32px;
+            font-weight: 600;
+            font-size: 24px;
+            letter-spacing: -0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: var(--apple-text);
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 16px;
+            border: 1px solid var(--apple-border);
+            border-radius: 12px;
+            box-sizing: border-box;
+            background-color: #ffffff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        /* 입력창 클릭 시 Apple 특유의 파란색 포커스 링 */
+        input:focus {
+            outline: none;
+            border-color: var(--apple-blue);
+            box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
+        }
+
+        input::placeholder {
+            color: #86868b;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 12px;
+            background-color: var(--apple-blue);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        button:hover {
+            background-color: var(--apple-blue-hover);
+        }
+
+        /* 클릭할 때 살짝 눌리는 애니메이션 */
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* 결과 창 디자인 */
+        #result-container {
+            margin-top: 24px;
+            padding: 20px;
+            background-color: var(--apple-bg);
+            border-radius: 12px;
+            display: none; /* 초기에는 숨김 */
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--apple-text);
+            word-break: break-all;
+            white-space: pre-wrap;
+            border: 1px solid var(--apple-border);
+        }
+
+        /* 로딩 스피너 */
+        .spinner {
+            display: none;
+            margin: 20px auto 0;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(0,113,227,0.3);
+            border-radius: 50%;
+            border-top-color: var(--apple-blue);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>정보 입력</h2>
+        <form id="lambdaForm">
+            <div class="form-group">
+                <label for="name">이름</label>
+                <input type="text" id="name" name="name" required placeholder="홍길동">
+            </div>
+            <div class="form-group">
+                <label for="phone">연락처</label>
+                <input type="tel" id="phone" name="phone" required placeholder="010-1234-5678">
+            </div>
+            <div class="form-group">
+                <label for="email">이메일</label>
+                <input type="email" id="email" name="email" required placeholder="example@apple.com">
+            </div>
+            <div class="form-group">
+                <label for="address">주소</label>
+                <input type="text" id="address" name="address" required placeholder="서울특별시 강남구...">
+            </div>
+            
+            <button type="submit" id="submitBtn">전송</button>
+            <div class="spinner" id="spinner"></div>
+        </form>
+
+        <div id="result-container"></div>
+    </div>
+
+    <script>
+        document.getElementById('lambdaForm').addEventListener('submit', async function(e) {
+            e.preventDefault(); // 브라우저의 기본 폼 전송(새로고침) 방지
+
+            const submitBtn = document.getElementById('submitBtn');
+            const spinner = document.getElementById('spinner');
+            const resultContainer = document.getElementById('result-container');
+            
+            // AWS Lambda URL
+            const apiUrl = 'https://rns7wbjnu2njgapl5m5x3ycbpi0cbjjr.lambda-url.ap-northeast-2.on.aws/'; //'https://pcd5czrkoqvbq6oz4jese2g5km0rtlwx.lambda-url.ap-northeast-2.on.aws/';
+
+            // 입력된 데이터 수집
+            const payload = {
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                email: document.getElementById('email').value,
+                address: document.getElementById('address').value
+            };
+
+            // 전송 중 UI 상태 변경
+            submitBtn.style.display = 'none';
+            spinner.style.display = 'block';
+            resultContainer.style.display = 'none';
+
+            try {
+                // Fetch API를 이용한 비동기 통신
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.text(); 
+                
+                // 결과 영역 표시
+                resultContainer.style.display = 'block';
+                resultContainer.style.color = 'var(--apple-text)';
+
+                // 응답이 JSON 형태라면 보기 좋게 정렬, 아니면 그대로 출력
+                try {
+                    const jsonData = JSON.parse(data);
+                    resultContainer.textContent = JSON.stringify(jsonData, null, 2);
+                } catch (parseError) {
+                    resultContainer.textContent = data;
+                }
+
+            } catch (error) {
+                // 에러 발생 시 처리
+                resultContainer.style.display = 'block';
+                resultContainer.style.color = '#ff3b30'; // Apple Red
+                resultContainer.textContent = '통신 중 오류가 발생했습니다.\n\n에러 메시지: ' + error.message;
+            } finally {
+                // 통신 종료 후 UI 상태 복구
+                submitBtn.style.display = 'block';
+                spinner.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

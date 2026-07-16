@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>N E X U S // NEXT-GEN PORTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #05050a;
+      --primary-neon: #00f3ff;
+      --secondary-neon: #ff0055;
+      --text-color: #ffffff;
+      --glass-bg: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(0, 243, 255, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: 'Noto Sans KR', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* 움직이는 사이버넷 그리드 배경 */
+    .grid-bg {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-image: 
+        linear-gradient(to right, rgba(0, 243, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 243, 255, 0.07) 1px, transparent 1px);
+      background-size: 50px 50px;
+      z-index: 1;
+      animation: gridMove 20s linear infinite;
+    }
+
+    @keyframes gridMove {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(50px); }
+    }
+
+    /* 중앙 네온 광원 (마우스 반응형) */
+    .glow-orb {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(0, 243, 255, 0.15) 0%, rgba(255, 0, 85, 0.05) 50%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      animation: pulse 6s infinite alternate;
+      transition: transform 0.1s ease-out;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.6; transform: translate(-50%, -50%) scale(0.9); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+    }
+
+    /* 글래스모피즘 메인 인터페이스 */
+    .container {
+      position: relative;
+      z-index: 10;
+      width: 90%;
+      max-width: 800px;
+      padding: 60px 40px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 0 50px rgba(0, 243, 255, 0.1), inset 0 0 20px rgba(0, 243, 255, 0.05);
+      text-align: center;
+    }
+
+    /* 상단 실시간 상태 표시줄 */
+    .status-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      background: rgba(0, 243, 255, 0.1);
+      border: 1px solid var(--primary-neon);
+      border-radius: 30px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      color: var(--primary-neon);
+      margin-bottom: 35px;
+      box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--primary-neon);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--primary-neon);
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3.8rem;
+      font-weight: 900;
+      letter-spacing: 6px;
+      margin-bottom: 20px;
+      background: linear-gradient(90deg, #ffffff, var(--primary-neon), var(--secondary-neon));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 30px rgba(0, 243, 255, 0.3);
+    }
+
+    p {
+      font-size: 1.15rem;
+      line-height: 1.8;
+      color: #a0aab5;
+      font-weight: 300;
+      margin-bottom: 45px;
+      word-break: keep-all;
+    }
+
+    /* 미래지향적 버튼 그룹 */
+    .btn-group {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .cyber-btn {
+      position: relative;
+      padding: 16px 36px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary-neon);
+      background: transparent;
+      border: 1px solid var(--primary-neon);
+      border-radius: 8px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      letter-spacing: 2px;
+      text-decoration: none;
+    }
+
+    .cyber-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.4), transparent);
+      transition: all 0.5s ease;
+    }
+
+    .cyber-btn:hover {
+      background: var(--primary-neon);
+      color: #000;
+      box-shadow: 0 0 25px var(--primary-neon);
+      transform: translateY(-2px);
+    }
+
+    .cyber-btn:hover::before {
+      left: 100%;
+    }
+
+    .cyber-btn.secondary {
+      border-color: var(--secondary-neon);
+      color: var(--secondary-neon);
+    }
+
+    .cyber-btn.secondary:hover {
+      background: var(--secondary-neon);
+      color: #fff;
+      box-shadow: 0 0 25px var(--secondary-neon);
+    }
+
+    /* 하단 시스템 터미널 정보 */
+    .footer-tech {
+      margin-top: 45px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      color: #556270;
+      letter-spacing: 3px;
+    }
+
+    /* 모바일 반응형 처리 */
+    @media (max-width: 600px) {
+      h1 { font-size: 2.3rem; letter-spacing: 3px; }
+      .container { padding: 40px 20px; }
+      .btn-group { flex-direction: column; }
+      p { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <div class="glow-orb"></div>
+  
+  <main class="container">
+    <div class="status-bar">
+      <span class="status-dot"></span>
+      <span>AWS S3 HOSTED // SYSTEM ONLINE</span>
+    </div>
+
+    <h1>N E X U S</h1>
+    <p>
+      미래를 향한 연결이 시작되는 차세대 클라우드 포털입니다.<br>
+      분산 스토리지 인프라와 첨단 웹 인터페이스의 완벽한 동기화를 경험하세요.
+    </p>
+
+    <div class="btn-group">
+      <a href="#" class="cyber-btn" onclick="alert('SYSTEM INITIALIZED: 모든 클라우드 노드가 정상 연결되었습니다.'); return false;">INITIALIZE</a>
+      <a href="#" class="cyber-btn secondary" onclick="alert('AWS S3 Static Website Hosting 모드에서 작동 중입니다.'); return false;">SYSTEM LOG</a>
+    </div>
+
+    <div class="footer-tech">
+      DEPLOYED ON AWS S3 // PROTOCOL V4.8 // SEC-READY
+    </div>
+  </main>
+
+  <script>
+    // 마우스 움직임에 따라 중앙 광원이 반응하는 패럴랙스 효과
+    document.addEventListener('mousemove', (e) => {
+      const orb = document.querySelector('.glow-orb');
+      const x = (window.innerWidth / 2 - e.pageX) / 25;
+      const y = (window.innerHeight / 2 - e.pageY) / 25;
+      orb.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+    });
+  </script>
+</body>
+</html>
